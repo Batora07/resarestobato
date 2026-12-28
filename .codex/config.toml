@@ -1,0 +1,21 @@
+default_permissions = "projet"
+
+approval_policy = "on-request"
+
+[permissions.projet]
+extends = ":workspace"
+
+# Protection des fichiers sensibles
+[permissions.projet.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/*.env" = "deny"
+"**/.env.*" = "deny"
+"secrets" = "deny"
+
+# Interdire le MCP Playwright
+#[mcp_servers.playwright]
+#enabled = false
+
+# Demander une autorisation avant de créer une PR
+#[mcp_servers.github.tools.create_pull_request]
+#approval_mode = "prompt"
