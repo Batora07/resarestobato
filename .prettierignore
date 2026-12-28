@@ -1,0 +1,13 @@
+.next
+node_modules
+package-lock.json
+next-env.d.ts
+test-results
+playwright-report
+.agents
+.codex
+AGENTS.md
+SPEC.md
+skills-lock.json
+.env*
+secrets

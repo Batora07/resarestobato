@@ -193,11 +193,17 @@ Six groupes de routes. Le détail des méthodes et sous-routes est une propositi
 | `DELETE /api/reservations/token/:token` | Annuler (statut `cancelled`, rien n'est effacé) | jeton |
 | `GET /api/health` | État de l'application et de la base | public |
 
+`GET /api/slots` répond 200 `{ slots: [{ id, weekday, time, capacity }] }`, par jour ISO (2 = mardi à 6 = samedi) puis par heure (`HH:MM`). `PUT /api/slots` reçoit `{ id, capacity }` pour un seul créneau, avec une capacité entière de 0 à 1000. Il répond 200 `{ slot }` avec les mêmes champs, ou 404 si le créneau est introuvable. Ces routes ne prennent aucun paramètre de requête.
+
 `GET /api/availability` répond `{ "slots": [{ "time": "20:00", "available": true }] }`, sans le nombre de places restantes. Il applique les règles de dates et refuse (400) un `partySize` hors de 1 à 8, même connecté **(défaut)**.
 
 `GET /api/health` répond 200 `{ "status": "ok" }` si la base exécute une requête, sinon 503 `{ "status": "error" }`, y compris sans réponse après 3 secondes **(défaut)**. La réponse ne détaille pas l'erreur, écrite dans le journal.
 
-`POST /api/reservations` répond `{ reservation, emailSent }`. `GET /api/reservations/token/:token` répond `{ reservation, cancellable }` ; `DELETE` y ajoute `emailSent`.
+`POST /api/reservations` reçoit `{ date, time, partySize, name, phone, email, note }` (heure `HH:MM`, note facultative, adresse facultative pour le personnel) et répond 201 `{ reservation, emailSent }`. La réservation reprend ces champs et ajoute `id`, `status` et `source`.
+`GET /api/reservations?date=AAAA-MM-JJ` répond 200 `{ reservations }`, par heure puis identifiant. `PATCH /api/reservations/:id` reçoit `{ status }` et répond 200 `{ reservation: { id, status } }`.
+`GET /api/reservations/token/:token` répond `{ reservation, cancellable }` ; `DELETE` y ajoute `emailSent`.
+
+`GET /api/users` répond 200 `{ users: [{ id, email }] }`. `POST /api/users` reçoit `{ email, password }` et répond 201 `{ user: { id, email } }`. Les erreurs de ces routes ont la forme `{ error: message }`. Le cookie `session` contient l’identifiant, la date d’émission Unix en secondes et la signature HMAC-SHA256 (base64url) des deux premiers champs, séparés par des points.
 
 Sur `POST /api/reservations`, la source (`online` ou `phone`) et les règles associées sont déduites de la session, jamais d'un champ envoyé par le client.
 

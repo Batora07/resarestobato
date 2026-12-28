@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+secrets/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+coverage/
+.DS_Store

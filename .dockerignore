@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+.env*
+secrets
+.agents
+.codex
+test-results
+playwright-report
