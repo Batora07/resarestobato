@@ -2,8 +2,20 @@ default_permissions = "projet"
 
 approval_policy = "on-request"
 
+[features]
+network_proxy = true
+
 [permissions.projet]
 extends = ":workspace"
+
+# Next.js et Playwright communiquent sur la boucle locale.
+[permissions.projet.network]
+enabled = true
+allow_local_binding = true
+
+[permissions.projet.network.domains]
+"localhost" = "allow"
+"127.0.0.1" = "allow"
 
 # Protection des fichiers sensibles
 [permissions.projet.filesystem.":workspace_roots"]
@@ -19,3 +31,10 @@ extends = ":workspace"
 # Demander une autorisation avant de créer une PR
 #[mcp_servers.github.tools.create_pull_request]
 #approval_mode = "prompt"
+
+[marketplaces.mes-plugins]
+source_type = "git"
+source = "https://github.com/Batora07/mon-arsenal.git"
+
+[plugins."mon-arsenal@mes-plugins"]
+enabled = true

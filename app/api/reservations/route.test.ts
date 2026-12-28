@@ -177,26 +177,45 @@ function fakeDatabase() {
   };
   return { query, release, db: reservationRepository(() => pool) };
 }
-test("binds inserted fields, checks the email limit and commits", async () => {
+test("checks the email limit, locks the slot and books the last seats", async () => {
   const { db, query, release } = fakeDatabase();
+  const slot = { id: 17, capacity: 10 };
+  const reservations = [{ partySize: 8, status: "confirmed" }];
   query
     .mockResolvedValueOnce({})
     .mockResolvedValueOnce({})
     .mockResolvedValueOnce({ rows: [{ total: 2 }] })
+    .mockResolvedValueOnce({ rows: [slot] })
+    .mockResolvedValueOnce({ rows: [{ reservations }] })
     .mockResolvedValueOnce({ rows: [saved] });
   expect(await db.create(booking, "online", today)).toEqual(saved);
   expect(query.mock.calls[2][1]).toEqual([booking.email, today]);
-  expect(query.mock.calls[3][1]).toEqual([
-    today,
-    "12:00",
-    2,
-    "Lina",
-    booking.email,
-    booking.phone,
-    null,
-    "online",
+  expect(query.mock.calls[3]).toEqual([
+    expect.stringContaining("FOR UPDATE"),
+    [today, booking.time],
+  ]);
+  expect(query.mock.calls[4][1]).toEqual([today, slot.id]);
+  expect(query.mock.calls[5]).toEqual([
+    expect.stringContaining("INSERT INTO reservations"),
+    [today, slot.id, 2, "Lina", booking.email, booking.phone, null, "online"],
   ]);
   expect(query).toHaveBeenLastCalledWith("COMMIT");
+  expect(release).toHaveBeenCalled();
+});
+test("rolls back a phone booking one seat over capacity without inserting", async () => {
+  const { db, query, release } = fakeDatabase();
+  const reservations = [{ partySize: 9, status: "confirmed" }];
+  query
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({ rows: [{ id: 17, capacity: 10 }] })
+    .mockResolvedValueOnce({ rows: [{ reservations }] });
+  const input = { ...booking, email: null };
+  expect(await db.create(input, "phone", today)).toBe("full");
+  expect(query).not.toHaveBeenCalledWith(
+    expect.stringContaining("INSERT INTO reservations"),
+    expect.anything(),
+  );
+  expect(query).toHaveBeenLastCalledWith("ROLLBACK");
   expect(release).toHaveBeenCalled();
 });
 test("rolls back at three future confirmations", async () => {

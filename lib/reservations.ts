@@ -1,5 +1,30 @@
+import { canBook, type Occupancy } from "./booking-rule";
 import type { Pool } from "pg";
 import { allowedFrom, type Booking, type Status } from "./reservation-input";
+
+const occupancy = `COALESCE((
+  SELECT json_agg(json_build_object('partySize', r.party_size, 'status', r.status))
+  FROM reservations r WHERE r.slot_id=s.id AND r.date=$1::date
+), '[]'::json) AS reservations`;
+
+type SlotUsage = { time: string; capacity: number; reservations: Occupancy[] };
+
+export async function availability(
+  pool: Pick<Pool, "query">,
+  date: string,
+  partySize: number,
+) {
+  const { rows } = await pool.query<SlotUsage>(
+    `SELECT to_char(s.time,'HH24:MI') AS time, s.capacity, ${occupancy}
+     FROM slots s WHERE s.weekday=extract(isodow FROM $1::date)
+     ORDER BY s.time`,
+    [date],
+  );
+  return rows.map(({ time, capacity, reservations }) => ({
+    time,
+    available: canBook(capacity, reservations, partySize),
+  }));
+}
 
 const fields = `r.id, r.date::text AS date, to_char(s.time,'HH24:MI') AS time,
  r.party_size AS "partySize", r.name, r.phone, r.email, r.note, r.status, r.source`;
@@ -36,14 +61,36 @@ export function reservationRepository(
           }
         }
         const { date, time, partySize, name, email, phone, note } = input;
+        const {
+          rows: [slot],
+        } = await client.query<{ id: number; capacity: number }>(
+          `SELECT id, capacity FROM slots
+           WHERE weekday=extract(isodow FROM $1::date) AND time=$2::time
+           FOR UPDATE`,
+          [date, time],
+        );
+        if (!slot) {
+          await client.query("ROLLBACK");
+          return null;
+        }
+        // A separate statement sees bookings committed while waiting for the lock.
+        const {
+          rows: [usage],
+        } = await client.query<{ reservations: Occupancy[] }>(
+          `SELECT ${occupancy} FROM slots s WHERE s.id=$2`,
+          [date, slot.id],
+        );
+        if (!canBook(slot.capacity, usage.reservations, partySize)) {
+          await client.query("ROLLBACK");
+          return "full" as const;
+        }
         const result = await client.query(
           `WITH inserted AS (
  INSERT INTO reservations (slot_id,date,party_size,name,email,phone,note,source)
- SELECT id,$1::date,$3,$4,$5,$6,$7,$8 FROM slots
- WHERE weekday=extract(isodow FROM $1::date) AND time=$2::time
+ VALUES ($2,$1::date,$3,$4,$5,$6,$7,$8)
  RETURNING *)
  SELECT ${fields} FROM inserted r JOIN slots s ON s.id=r.slot_id`,
-          [date, time, partySize, name, email, phone, note, source],
+          [date, slot.id, partySize, name, email, phone, note, source],
         );
         await client.query("COMMIT");
         return result.rows[0] ?? null;

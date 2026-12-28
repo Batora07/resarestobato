@@ -16,6 +16,14 @@ export function validDate(date: unknown): date is string {
     Number.isFinite(day.valueOf()) && day.toISOString().slice(0, 10) === date
   );
 }
+export function isBookableDate(date: unknown, today: string): date is string {
+  return (
+    validDate(date) &&
+    date >= today &&
+    Date.parse(date) - Date.parse(today) <= 60 * 86400000 &&
+    new Date(date).getUTCDay() >= 2
+  );
+}
 function text(value: unknown) {
   return typeof value === "string" && !value.includes("\0")
     ? value.trim()
@@ -38,13 +46,7 @@ export function parseBooking(body: Record<string, unknown>, today: string) {
   )
     return null;
   const { date, time, partySize } = body;
-  if (
-    !validDate(date) ||
-    date < today ||
-    Date.parse(date) - Date.parse(today) > 60 * 86400000 ||
-    new Date(date).getUTCDay() < 2
-  )
-    return null;
+  if (!isBookableDate(date, today)) return null;
   if (
     typeof time !== "string" ||
     !/^(12:[03]0|13:[03]0|19:30|20:[03]0|21:00)$/.test(time)

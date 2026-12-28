@@ -85,6 +85,11 @@ export function reservationHandlers(
       const save = async (source: "phone" | "online") => {
         const reservation = await repo.create(input, source, today);
         if (reservation === "limited") return limited();
+        if (reservation === "full")
+          return error(
+            409,
+            "Il ne reste pas assez de places. Choisissez un autre créneau.",
+          );
         if (!reservation) return error(404, "Créneau introuvable.");
         return Response.json(
           { reservation, emailSent: false },
