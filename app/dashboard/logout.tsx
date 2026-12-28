@@ -14,10 +14,7 @@ export function Logout() {
   }
   return (
     <div>
-      <button
-        onClick={logout}
-        className="rounded-lg bg-primary px-4 py-3 text-primary-foreground"
-      >
+      <button onClick={logout} className="text-sm font-medium text-slate-600">
         Se déconnecter
       </button>
       {failed && (

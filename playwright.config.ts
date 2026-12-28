@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
-const baseURL = "http://127.0.0.1:3000";
+const demo = process.env.PLAYWRIGHT_DEMO === "1";
+const baseURL = demo ? "http://127.0.0.1:3100" : "http://127.0.0.1:3000";
 export default defineConfig({
   testDir: "./e2e",
   use: {
@@ -8,7 +9,7 @@ export default defineConfig({
     locale: "fr-FR",
     timezoneId: "Europe/Paris",
   },
-  webServer: {
+  webServer: demo ? undefined : {
     command: "npm run dev",
     url: baseURL,
     reuseExistingServer: !process.env.CI,

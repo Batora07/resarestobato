@@ -3,6 +3,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3000",
+    "demo": "cd demo && docker compose up --build -d && docker compose ps",
+    "demo:ps": "cd demo && docker compose ps",
+    "demo:stop": "cd demo && docker compose down",
+    "demo:test": "PLAYWRIGHT_DEMO=1 playwright test",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T15:03:19.845Z",
+  "title": "Design System: Chez Lina",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "canonical": "#124be0",
+        "displayName": "Bleu franc",
+        "role": "primary",
+        "tonalRamp": [
+          "oklch(15% 0.073 264)",
+          "oklch(27% 0.126 264)",
+          "oklch(39% 0.168 264)",
+          "oklch(51% 0.210 264)",
+          "oklch(63% 0.178 264)",
+          "oklch(75% 0.122 264)",
+          "oklch(87% 0.071 264)",
+          "oklch(95% 0.025 264)"
+        ]
+      },
+      "paper": {
+        "canonical": "#faf9f5",
+        "displayName": "Papier crème",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.004 92)",
+          "oklch(27% 0.007 92)",
+          "oklch(39% 0.010 92)",
+          "oklch(51% 0.012 92)",
+          "oklch(63% 0.010 92)",
+          "oklch(75% 0.007 92)",
+          "oklch(87% 0.004 92)",
+          "oklch(95% 0.001 92)"
+        ]
+      },
+      "ink": {
+        "canonical": "#141412",
+        "displayName": "Encre",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.002 100)",
+          "oklch(27% 0.003 100)",
+          "oklch(39% 0.004 100)",
+          "oklch(51% 0.005 100)",
+          "oklch(63% 0.004 100)",
+          "oklch(75% 0.003 100)",
+          "oklch(87% 0.002 100)",
+          "oklch(95% 0.001 100)"
+        ]
+      },
+      "background": {
+        "canonical": "white",
+        "displayName": "Blanc",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(39% 0.000 0)",
+          "oklch(51% 0.000 0)",
+          "oklch(63% 0.000 0)",
+          "oklch(75% 0.000 0)",
+          "oklch(87% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "foreground": {
+        "canonical": "#121725",
+        "displayName": "Bleu nuit",
+        "role": "neutral",
+        "tonalRamp": [
+          "oklch(15% 0.013 268)",
+          "oklch(27% 0.022 268)",
+          "oklch(39% 0.029 268)",
+          "oklch(51% 0.036 268)",
+          "oklch(63% 0.031 268)",
+          "oklch(75% 0.021 268)",
+          "oklch(87% 0.012 268)",
+          "oklch(95% 0.004 268)"
+        ]
+      }
+    },
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "720px"
+      }
+    ],
+    "motion": [
+      {
+        "name": "rise",
+        "value": "rise ease-out both",
+        "purpose": "Entrée au défilement"
+      },
+      {
+        "name": "book",
+        "value": "background-color 0.18s",
+        "purpose": "Survol de la réservation"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Réserver une table",
+      "kind": "button",
+      "description": "Action principale de l’accueil",
+      "html": "<a class=\"ds-link\" href=\"/reserver\">Réserver une table <svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a>",
+      "css": ".ds-link{display:inline-flex;align-items:center;gap:.65rem;background:#124be0;color:white;font:650 1rem/1.3 \"DM Sans\",sans-serif;border-radius:100px;padding:.93rem 1.35rem;text-decoration:none;transition:background-color .18s}.ds-link:hover{background:color-mix(in srgb,#124be0,black 17%)}.ds-link:focus-visible{outline:3px solid currentColor;outline-offset:5px}.ds-link:focus-visible{outline-color:#124be0}",
+      "refersTo": "book"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "description": "Ancres de l’accueil",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-link\" href=\"#carte\">La carte</a><a class=\"ds-link\" href=\"#infos\">Infos pratiques</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2.7rem;background:#faf9f5;font:650 1rem/1.5 \"DM Sans\",sans-serif}.ds-link{color:#141412;padding:.7rem 0;text-decoration:none}.ds-link:hover{color:#124be0;text-decoration:underline;text-underline-offset:.3em}.ds-link:focus-visible{outline:3px solid currentColor;outline-offset:5px}"
+    },
+    {
+      "name": "Enseigne",
+      "kind": "custom",
+      "description": "Titre de l’accueil",
+      "html": "<div class=\"ds-name\">Chez Lina</div>",
+      "css": ".ds-name{container-type:normal;background:#faf9f5;color:#124be0;font:750 21.3cqw/1 \"DM Sans\",sans-serif;letter-spacing:-.078em;text-align:center;white-space:nowrap}"
+    },
+    {
+      "name": "Mot de passe",
+      "kind": "input",
+      "description": "Champ de connexion",
+      "html": "<label class=\"ds-label\">Mot de passe<input type=\"password\" class=\"ds-input\"></label>",
+      "css": ".ds-label{display:grid;gap:.5rem;font:1rem/1.5 system-ui;color:#121725}.ds-input{font:inherit;color:inherit;border:1px solid;padding:.75rem;border-radius:.5rem}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Se connecter",
+      "kind": "button",
+      "description": "Envoi du formulaire",
+      "html": "<button class=\"ds-login\">Se connecter</button>",
+      "css": ".ds-login{width:100%;font:600 1rem/1.5 system-ui;background:#124be0;color:white;padding:.75rem;border:0;border-radius:.5rem}.ds-login:disabled{opacity:.6}",
+      "refersTo": "login"
+    }
+  ],
+  "narrative": {
+    "northStar": "L’affiche de bistrot",
+    "overview": "Le nom de Chez Lina tient sur une ligne et occupe presque toute la largeur de la page. Sous les lettres bleues, une photo de la salle prend le relais, bord à bord. Le fond crème reste visible autour des textes comme le papier d’une affiche.\n\nLa carte reprend ce rythme à une échelle plus petite. Les intitulés et les prix se lisent sur des lignes ouvertes, puis les photos des plats occupent toute la largeur. Dans l’espace du personnel, le bleu relie les actions à cette identité.",
+    "keyCharacteristics": [
+      "Bleu franc sur papier crème",
+      "Grands titres serrés et marges généreuses",
+      "Photographies rectangulaires sans texte superposé"
+    ],
+    "rules": [],
+    "dos": [
+      "Do conserver « Chez Lina » sur une ligne et vérifier à 360 px que la page reste dans la largeur de l’écran.",
+      "Do garder « Appeler » et « Réserver une table » accessibles en bas de l’accueil mobile.",
+      "Do signaler les photos d’illustration et conserver les libellés visibles des champs."
+    ],
+    "donts": [
+      "Don’t ajouter de cadre rétro, de dégradé ou d’effet de verre aux photos.",
+      "Don’t étendre la typographie géante de l’enseigne aux écrans de gestion."
+    ]
+  }
+}

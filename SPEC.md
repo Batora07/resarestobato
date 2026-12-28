@@ -83,6 +83,7 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 ## 5. Parcours client
 
 ### Pages
+- Étape intermédiaire avant la livraison du formulaire : l’accueil propose « Appeler pour réserver » avec un lien téléphonique direct, unique action fixe sur téléphone. À la livraison de la réservation en ligne, rétablir les deux actions prévues au §9.
 - `/` : accueil (présentation, carte, horaires, adresse, téléphone, bouton « Réserver »).
 - `/reserver` : formulaire.
 - `/reservation/[token]` : voir sa réservation et l'annuler.
@@ -226,6 +227,7 @@ Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas po
 ## 8. Environnements et livraison
 
 1. **Développement** : Docker Compose (application, PostgreSQL, Mailpit).
+   La démo locale est isolée dans le projet Compose `resaresto-demo` du dossier `demo/`, avec son propre volume PostgreSQL. Elle utilise les ports 3100 (site), 5433 (base) et 8026 (Mailpit). Playwright en mode démo cible exclusivement le site déjà lancé sur le port 3100.
 2. **Staging local** : image de production dans Docker, base partagée avec le développement (choix voulu), Mailpit.
 3. **CI** : GitHub Actions installe depuis le lockfile puis exécute lint, tests unitaires (Vitest) et build, sans base de données. Les tests de bout en bout (Playwright) restent sur la machine de développement.
 4. **Production** : AWS, région eu-north-1 (Stockholm), une seule pile CloudFormation (`infra/stack.yml`) **(décidé)** :

@@ -1,14 +1,8 @@
 import { requireStaff } from "../../lib/staff";
-import { Logout } from "./logout";
+import { todayInParis } from "../../lib/reservation-input";
+import Service from "./service";
+export const metadata = { title: "Service | Chez Lina" };
 export default async function Dashboard() {
   await requireStaff();
-  return (
-    <main className="mx-auto grid max-w-3xl gap-6 p-8">
-      <h1 className="text-3xl font-bold">Espace du personnel</h1>
-      <a className="text-primary underline" href="/dashboard/creneaux">
-        Capacités des créneaux
-      </a>
-      <Logout />
-    </main>
-  );
+  return <Service initialDay={todayInParis()} />;
 }

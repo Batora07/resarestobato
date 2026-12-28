@@ -1,0 +1,43 @@
+name: resaresto-demo
+
+services:
+  app:
+    build: ..
+    ports: ["127.0.0.1:3100:3000"]
+    environment:
+      APP_URL: http://127.0.0.1:3100
+      DATABASE_URL: postgresql://demo:demo@db:5432/demo
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    command:
+      - sh
+      - -ec
+      - |
+        export SESSION_SECRET="$$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+        exec npm run dev
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: demo
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "demo", "-d", "demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["127.0.0.1:8026:8025"]
+
+volumes:
+  data:

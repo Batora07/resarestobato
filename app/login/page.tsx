@@ -1,4 +1,5 @@
 "use client";
+import { StaffBrand } from "../staff-brand";
 import { useState, type FormEvent } from "react";
 
 export default function Login() {
@@ -28,14 +29,15 @@ export default function Login() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 p-6">
       <header>
-        <p className="font-semibold text-primary">Chez Lina · Personnel</p>
-        <h1 className="mt-2 text-4xl font-bold tracking-tight">Connexion</h1>
+        <StaffBrand />
+        <h1 className="mt-9 text-4xl font-bold tracking-tight">Connexion</h1>
+        <p className="mt-1 text-slate-600">Espace du personnel</p>
       </header>
       <form onSubmit={submit} method="post" className="grid gap-5">
         <label className="grid gap-2">
           Adresse e-mail
           <input
-            className="rounded-lg border p-3"
+            className="rounded-lg border border-slate-400 p-3 focus:outline-primary"
             type="email"
             name="email"
             autoComplete="username"
@@ -45,7 +47,7 @@ export default function Login() {
         <label className="grid gap-2">
           Mot de passe
           <input
-            className="rounded-lg border p-3"
+            className="rounded-lg border border-slate-400 p-3 focus:outline-primary"
             type="password"
             name="password"
             autoComplete="current-password"
@@ -55,7 +57,7 @@ export default function Login() {
         {error && <p role="alert">{error}</p>}
         <button
           disabled={busy}
-          className="rounded-lg bg-primary p-3 font-semibold text-primary-foreground disabled:opacity-60"
+          className="rounded-lg bg-primary p-3 cursor-pointer hover:bg-blue-800 font-semibold text-primary-foreground disabled:opacity-60"
         >
           {busy ? "Connexion en cours…" : "Se connecter"}
         </button>

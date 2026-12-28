@@ -1,0 +1,134 @@
+---
+name: design
+description: Appliquer la direction de Chez Lina à toute création, modification ou revue de page ou composant de RésaResto. Vérifier les rendus grand écran et téléphone.
+---
+
+# Chez Lina — L’affiche de bistrot
+
+Lire SPEC.md et DESIGN.md. Garder « Chez Lina » centré sur une ligne presque aussi large que l’écran. Placer la salle bord à bord juste dessous. Vouvoyer en français, simplement et chaleureusement.
+
+## Jetons et styles
+
+Réutiliser les valeurs suivantes de DESIGN.md selon leur rôle.
+
+```yaml
+colors:
+  primary: '#124be0'
+  paper: '#faf9f5'
+  ink: '#141412'
+  background: white
+  foreground: '#121725'
+typography:
+  display:
+    fontFamily: DM Sans, sans-serif
+    fontSize: 21.3vw
+    fontWeight: 750
+    lineHeight: 1
+    letterSpacing: '-0.078em'
+  headline:
+    fontFamily: DM Sans, sans-serif
+    fontSize: min(10vw, 11rem)
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: '-0.065em'
+  title:
+    fontFamily: DM Sans, sans-serif
+    fontSize: clamp(1.75rem, 2.7vw, 3.5rem)
+    fontWeight: 650
+    letterSpacing: '-0.045em'
+  body:
+    fontFamily: DM Sans, sans-serif
+    fontSize: 1.125rem
+    fontWeight: 500
+    lineHeight: 1.5
+  label:
+    fontFamily: DM Sans, sans-serif
+    fontSize: 1rem
+    fontWeight: 650
+    lineHeight: 1.3
+rounded:
+  book: 100px
+  lg: 0.5rem
+spacing:
+  gutter: 4.5vw
+  columns: 8vw
+  plates: 1.2vw
+components:
+  book:
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.background}'
+    rounded: '{rounded.book}'
+    padding: 0.93rem 1.35rem
+    typography: '{typography.label}'
+  login:
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.background}'
+    rounded: '{rounded.lg}'
+    padding: 0.75rem
+  input:
+    rounded: '{rounded.lg}'
+    padding: 0.75rem
+```
+
+## Couleurs
+
+
+Le bleu franc est le seul accent. Les neutres changent selon le public.
+
+- **Bleu franc** (primary) — cloche du bistrot, enseigne, titres de section, liens pratiques, sélection de texte et actions principales.
+- **Papier crème et encre** (paper, ink) — fond et texte courant des pages publiques sous .lina.
+- **Blanc et bleu nuit** (background, foreground) — fond et texte de l’espace personnel. Le blanc sert aussi aux libellés sur bleu.
+
+Les variables partagées viennent de `app/globals.css`. Dans `app/home.css`, --blue reprend --primary.
+
+## Typographie
+
+La police variable DM Sans est chargée localement sur les pages publiques. Les grandes lettres se resserrent à mesure que leur taille augmente.
+
+| Rôle | Usage |
+| --- | --- |
+| display | Enseigne centrée sur l’accueil uniquement |
+| headline | Titres de section et titre de réservation alignés à gauche |
+| title | Familles de plats et sous-titres pratiques |
+| body | Texte courant, réduit à 1rem sur mobile |
+| label | Libellé de réservation accompagné d’une flèche diagonale |
+
+Le premier paragraphe de présentation sert de transition entre l’enseigne et la carte (clamp(1.7rem, 3.5vw, 4.6rem), interligne 1.08). Les prix utilisent des chiffres tabulaires.
+
+Le personnel lit une sans-serif système. Les titres gras mesurent 2.25rem à la connexion et 1.875rem dans le tableau de bord.
+
+## Mise en page
+
+Sur l’accueil, les textes suivent les marges latérales gutter. La présentation répartit deux tiers de la grille au texte principal et un tiers au complément. La carte et les informations pratiques passent à deux colonnes égales. Les photos débordent de cette grille jusqu’aux bords de la fenêtre.
+
+- **Au-delà de 720 px**, l’en-tête reste en haut au défilement. La salle est cadrée à 50 % horizontalement et 69 % verticalement. Les trois photos de plats ont la même largeur.
+- **Jusqu’à 720 px inclus**, l’en-tête défile avec la page. La photo de salle est centrée (57svh, minimum 330px). Les textes passent sur une colonne et les titres de section à 13vw. La première photo de plat occupe les deux colonnes au-dessus des deux autres.
+- **Réservation**, la page actuelle propose l’appel téléphonique. Le titre peut revenir à la ligne dans une page avec 5vw de marge intérieure.
+- **Personnel**, la connexion est centrée verticalement et limitée à 28rem. Le tableau de bord utilise une colonne centrée de 48rem maximum.
+
+## Surfaces et mouvement
+
+Les surfaces sont planes, sans ombre. L’en-tête et la barre mobile héritent du fond opaque de la page (z-index 3). Les ancres de section laissent 7rem au-dessus du contenu.
+
+Quand le navigateur prend en charge les animations liées au défilement et que le mouvement est autorisé, la présentation, les titres de section, le portrait, les plats et les informations remontent de 18px. L’opacité passe de 0.35 à 1 sur les premiers 75 % de leur entrée dans la fenêtre.
+
+## Formes
+
+Les images sont recadrées à bords droits avec object-fit: cover. La silhouette en capsule distingue l’action publique. Les champs et le bouton de connexion partagent un arrondi plus discret.
+
+## Composants et états
+
+- **Navigation** — une cloche bleue ouvre l’en-tête. Sur mobile, le texte de marque et la réservation quittent l’en-tête. La barre fixe tient compte de la zone sûre du téléphone et la page réserve 105px plus cette zone en bas.
+- **Réservation** — la capsule bleue épouse son libellé blanc. Au survol, le fond se mélange à 17 % de noir en 180ms. Le contour de focus bleu mesure 3px avec un décalage de 5px.
+- **Liens** — au survol, le texte devient bleu et souligné. Les liens pratiques sont déjà soulignés au repos. Le focus public reprend la couleur courante.
+- **Carte** — chaque ligne sépare le plat à gauche et le prix à droite. Un espace de 2.5rem sépare les familles de plats.
+- **Connexion** — chaque libellé précède son champ bordé. Le bouton bleu passe à 60 % d’opacité pendant l’envoi et affiche « Connexion en cours… ». Une erreur apparaît avant le bouton avec le rôle alert.
+
+
+## Photos et navigation mobile
+
+Utiliser public/photos/ et afficher « Photos d’illustration ». Garder les photos sans texte superposé, cadre rétro, dégradé ni effet de verre. Maintenir « Appeler » et « Réserver une table » accessibles en bas de l’accueil mobile. Respecter les contrastes et la navigation clavier WCAG 2.2 AA.
+
+## Dernière règle — Vérification visuelle obligatoire
+
+Pour chaque page modifiée, réaliser et examiner une capture sur grand écran et une sur téléphone à 360 px de large. Comparer les deux rendus à DESIGN.md. Vérifier les cadrages, les retours à la ligne, les états modifiés, l’accès aux actions et l’absence de débordement horizontal ou de contenu masqué. Corriger chaque écart et refaire les captures aux deux formats jusqu’à conformité.

@@ -1,0 +1,119 @@
+.staff {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.staff :is(button, summary) {
+  cursor: pointer;
+  min-height: 44px;
+}
+.staff :is(button, a, summary):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.staff :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.staff button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.staff label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.925rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.staff :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  background: white;
+  border: 1px solid #8791a3;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.65rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--foreground);
+}
+.staff input[type="date"] {
+  appearance: none;
+}
+.staff .action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.65rem 1rem;
+  transition: background 0.16s;
+}
+.staff .action:hover {
+  background: #0d39aa;
+  text-decoration: none;
+}
+.staff [role="alert"] {
+  color: #a62315;
+  font-weight: 500;
+}
+.staff meter {
+  appearance: none;
+  background: #e4e9f2;
+  border: 0;
+  border-radius: 1rem;
+  height: 6px;
+  overflow: hidden;
+}
+.staff meter::-webkit-meter-bar {
+  background: #e4e9f2;
+  border: 0;
+  height: 6px;
+}
+.staff meter::-webkit-meter-optimum-value {
+  background: var(--primary);
+}
+.staff meter::-moz-meter-bar {
+  background: var(--primary);
+}
+.staff .service > section {
+  border: 0;
+  border-bottom: 1px solid #dfe4ec;
+  border-radius: 0;
+  padding: 1.15rem 0;
+}
+.staff .service > section > header {
+  gap: 1.5rem;
+}
+.staff .service > section > header > div {
+  max-width: 18rem;
+}
+.staff .service > section > p {
+  margin-top: 0.55rem;
+  color: #515e72;
+}
+.staff .service button {
+  padding-inline: 0.7rem;
+  border-color: #aabce6;
+}
+.staff .service button:hover {
+  background: #eff4ff;
+}
+.staff .service button:last-child:not(:only-child) {
+  color: #495469;
+  border-color: #bbc4d0;
+}
+
+.staff input[type="number"] {
+  appearance: textfield;
+  padding-inline: 0.45rem;
+}
+.staff input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.staff .action:disabled {
+  cursor: default;
+}
