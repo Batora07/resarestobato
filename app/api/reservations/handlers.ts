@@ -83,8 +83,8 @@ export function reservationHandlers(
       const ip =
         request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
         "local";
-      const save = async (source: "phone" | "online") => {
-        const created = await repo.create(input, source, today);
+      type Creation = Awaited<ReturnType<typeof repo.create>>;
+      const respond = async (created: Creation) => {
         if (created === "limited") return limited();
         if (created === "full")
           return error(
@@ -100,7 +100,7 @@ export function reservationHandlers(
           { status: 201 },
         );
       };
-      if (staff) return await save("phone");
+      if (staff) return await respond(await repo.create(input, "phone", today));
       // Wait for earlier requests from this IP so only committed bookings count.
       const previous = pending.get(ip);
       let release!: () => void;
@@ -108,6 +108,7 @@ export function reservationHandlers(
         release = resolve;
       });
       pending.set(ip, current);
+      let created: Creation;
       try {
         await previous;
         const now = Date.now(),
@@ -119,21 +120,21 @@ export function reservationHandlers(
         }
         const recent = attempts.get(ip)?.filter((time) => time > cutoff) ?? [];
         if (recent.length >= 10) return limited();
-        const response = await save("online");
-        if (response.ok) attempts.set(ip, [...recent, Date.now()]);
-        return response;
+        created = await repo.create(input, "online", today);
+        if (created && typeof created === "object")
+          attempts.set(ip, [...recent, Date.now()]);
       } finally {
         release();
         if (pending.get(ip) === current) pending.delete(ip);
       }
+      return await respond(created);
     } catch (err) {
       console.error("[API RESERVATIONS]", {
         name: err instanceof Error ? err.name : "Unknown",
         code: (err as { code?: string })?.code,
         constraint: (err as { constraint?: string })?.constraint,
-        stack: err instanceof Error
-          ? err.stack?.split("\n").slice(1, 8)
-          : undefined,
+        stack:
+          err instanceof Error ? err.stack?.split("\n").slice(1, 8) : undefined,
       });
 
       return error(500, "Erreur interne du serveur.");

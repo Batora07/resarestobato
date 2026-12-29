@@ -105,7 +105,7 @@ Si l'envoi de l'e-mail échoue, la réservation reste valable ; l'écran le sign
 - L'annulation libère les places. Après une annulation par le lien, un e-mail le confirme ; une annulation par le personnel n'en envoie aucun.
 
 ### E-mails
-- Écrits dans `lib/mailer.ts`, en texte seul, envoyés par SMTP (variables de `.env.example`). Sans `SMTP_HOST`, ils sont écrits dans le journal **avec le lien d'annulation** et considérés comme non envoyés.
+- Écrits dans `lib/mailer.ts`, en texte seul, envoyés par SMTP (variables de `.env.example`). Sans `SMTP_HOST`, l'envoi échoue et seul un message générique est journalisé, sans lien ni données de réservation.
 - Confirmation : « [Chez Lina] Votre table du <jour> à <heure> », avec le lien `APP_URL/reservation/<token>`. Annulation : « [Chez Lina] Votre réservation est annulée ».
 - Ni le nom ni la note n'y figurent : n'importe qui peut faire envoyer cet e-mail à n'importe quelle adresse **(défaut)**.
 - Avec des identifiants SMTP, la connexion chiffrée est exigée **(défaut)**.
@@ -174,7 +174,7 @@ Les 40 créneaux (10 couverts chacun) sont créés par une migration **(défaut)
 - **efface toutes les réservations**, puis en crée dix sur les deux prochains jours d'ouverture, aujourd'hui compris ;
 - le premier jour : 6 couverts à 20h00 et un créneau complet (12h30) ; statuts variés, « arrivé » et « absent » seulement si ce jour est aujourd'hui **(défaut)**.
 
-La commande peut être relancée sans créer de doublons. Elle refuse de s'exécuter en production, et sur toute base dont `DATABASE_URL` ne désigne pas `localhost`, `127.0.0.1` ou `::1`, même sans `NODE_ENV` **(défaut)**. Seule exception : le démarrage du service en ligne remplit une base **vide** (§8).
+La commande peut être relancée sans créer de doublons. Elle refuse de s'exécuter en production, et sur toute base dont `DATABASE_URL` ne désigne pas `localhost`, `127.0.0.1` ou `::1`, même sans `NODE_ENV`. La démo est réservée au développement local.
 
 ### API
 
@@ -232,11 +232,11 @@ Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas po
 4. **Production** : AWS, région eu-north-1 (Stockholm), une seule pile CloudFormation (`infra/stack.yml`) **(décidé)** :
    - ECS Express Mode (Fargate, une seule tâche de 0,25 vCPU et 1 Go, car le compteur par IP est en mémoire) derrière un ALB en HTTPS, sur l'adresse `*.ecs.eu-north-1.on.aws` fournie par AWS ; l'ALB ajoute l'IP du client à `X-Forwarded-For` ;
    - Aurora Serverless v2 PostgreSQL, 0 à 1 ACU, en pause après 5 minutes sans requête, non publique ; la reprise prend 15 à 30 secondes ;
-   - pas de SMTP : les e-mails vont dans CloudWatch Logs, avec le lien d'annulation ;
+   - configurer SMTP pour envoyer les e-mails. Ne jamais journaliser leur contenu ni les liens d'annulation ;
    - mots de passe de la base et du cookie générés par la pile dans Secrets Manager ;
    - le health check de l'ALB vise `/`, jamais `/api/health` : celui-ci interroge la base, qui ne se mettrait plus jamais en pause et ferait tuer la tâche pendant sa reprise ;
    - GitHub Actions : « Déployer » et « Détruire », lancés à la main, avec la clé d'un utilisateur IAM aux droits limités (secrets `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`). « Détruire » supprime tout, base comprise, sans sauvegarde ;
-   - **à chaque démarrage du service** (`scripts/start.ts`) : les migrations, puis les données de démo si la base n'a ni compte ni réservation **(décidé, exception à `npm run seed`)**. Le compte de démo `demo@example.com` / `demo1234` existe donc sur le site en ligne.
+   - le démarrage du service applique uniquement les migrations. Aucun compte ni aucune réservation de démonstration en production, même sur une base vide (§6).
 
 ## 9. Design
 

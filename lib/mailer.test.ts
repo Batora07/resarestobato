@@ -26,14 +26,13 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
-test("logs the link without SMTP and omits private fields", async () => {
+test("never logs cancellation links or booking details without SMTP", async () => {
   vi.stubEnv("SMTP_HOST", "");
   const log = vi.spyOn(console, "info").mockImplementation(() => {});
   expect(await sendReservationEmail(details, "secret")).toBe(false);
-  expect(log).toHaveBeenCalledWith(
-    expect.stringContaining("https://chez.example/reservation/secret"),
-  );
-  expect(log.mock.calls.flat().join("")).not.toMatch(/Privé|Secret|lina@/);
+  expect(log.mock.calls).toEqual([
+    ["Envoi impossible, serveur SMTP non configuré."],
+  ]);
   expect(sendMail).not.toHaveBeenCalled();
 });
 test("uses TLS with credentials and sends text only", async () => {

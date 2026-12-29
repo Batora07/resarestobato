@@ -2,6 +2,19 @@ import { verify } from "argon2";
 import { expect, test, vi } from "vitest";
 import { checkTarget, demoBookings, resetDemo } from "./demo";
 
+test("blocks direct demo initialization in production before any query", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  const query = vi.fn();
+  try {
+    await expect(resetDemo({ host: "localhost", query })).rejects.toThrow(
+      "interdite en production",
+    );
+    expect(query).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
 test.each([
   ["2026-12-26", "2026-12-26", "2026-12-29"],
   ["2026-12-27", "2026-12-29", "2026-12-30"],
@@ -50,11 +63,9 @@ test("checks the actual client before writing", async () => {
   expect(query).not.toHaveBeenCalled();
 });
 test("preserves an existing account and replaces reservations in one transaction", async () => {
-  const query = vi
-    .fn()
-    .mockImplementation(async (sql: string) => ({
-      rowCount: sql.startsWith("UPDATE slots") ? 40 : 1,
-    }));
+  const query = vi.fn().mockImplementation(async (sql: string) => ({
+    rowCount: sql.startsWith("UPDATE slots") ? 40 : 1,
+  }));
   await resetDemo({ host: "localhost", query });
   const calls = query.mock.calls;
   expect(calls[0]).toEqual(["BEGIN"]);
@@ -71,11 +82,9 @@ test("preserves an existing account and replaces reservations in one transaction
   expect(calls.at(-1)).toEqual(["COMMIT"]);
 });
 test("rolls back the deletion when a required slot is missing", async () => {
-  const query = vi
-    .fn()
-    .mockImplementation(async (sql: string) => ({
-      rowCount: sql.startsWith("UPDATE slots") ? 40 : 0,
-    }));
+  const query = vi.fn().mockImplementation(async (sql: string) => ({
+    rowCount: sql.startsWith("UPDATE slots") ? 40 : 0,
+  }));
   await expect(resetDemo({ host: "localhost", query })).rejects.toThrow(
     "Créneau",
   );
