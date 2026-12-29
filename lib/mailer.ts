@@ -20,6 +20,7 @@ export async function sendReservationEmail(
 ): Promise<boolean> {
   const { email, date, time, partySize } = details;
   if (!email) return false;
+  let stage = "préparation";
   try {
     const day = new Date(date).toLocaleDateString("fr-FR", {
       dateStyle: "full",
@@ -35,6 +36,7 @@ export async function sendReservationEmail(
       " pour " +
       partySize +
       (partySize === 1 ? " personne" : " personnes");
+    stage = "APP_URL";
     const text = token
       ? summary +
         " est confirmée.\n\nPour consulter ou annuler votre réservation, ouvrez ce lien :\n" +
@@ -47,6 +49,30 @@ export async function sendReservationEmail(
       SMTP_PASS: pass,
       SMTP_FROM,
     } = process.env;
+    const key = process.env.RESEND_API_KEY?.trim();
+    if (key) {
+      if (!SMTP_FROM?.trim()) {
+        console.error("Envoi Resend impossible, SMTP_FROM manquant.");
+        return false;
+      }
+      stage = "Resend HTTPS";
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        redirect: "error",
+        headers: {
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ from: SMTP_FROM, to: [email], subject, text }),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) {
+        console.error("Envoi Resend refusé, HTTP", response.status);
+        return false;
+      }
+      return true;
+    }
+    stage = "configuration SMTP";
     if (!host) {
       console.info("Envoi impossible, serveur SMTP non configuré.");
       return false;
@@ -61,6 +87,7 @@ export async function sendReservationEmail(
       requireTLS: Boolean(user),
       auth: user && pass ? { user, pass } : undefined,
     });
+    stage = "SMTP";
     await transport.sendMail({
       from: SMTP_FROM || "Chez Lina <reservation@chez-lina.example>",
       to: { name: "", address: email },
@@ -69,10 +96,25 @@ export async function sendReservationEmail(
       signal: AbortSignal.timeout(5000),
     });
     return true;
-  } catch {
-    console.error(
-      "Impossible d’envoyer l’e-mail de réservation. Vérifiez APP_URL et la configuration SMTP.",
-    );
+  } catch (error) {
+    const code = error instanceof Error && "code" in error ? error.code : null;
+    const reason =
+      typeof code === "string" &&
+      [
+        "EAUTH",
+        "ETIMEDOUT",
+        "ECONNECTION",
+        "EDNS",
+        "ESOCKET",
+        "ETLS",
+        "EENVELOPE",
+        "EMESSAGE",
+      ].includes(code)
+        ? code
+        : error instanceof Error && error.name === "TimeoutError"
+          ? "délai dépassé"
+          : "échec";
+    console.error("Envoi impossible", stage, reason);
     return false;
   }
 }

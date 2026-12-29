@@ -105,7 +105,7 @@ Si l'envoi de l'e-mail échoue, la réservation reste valable ; l'écran le sign
 - L'annulation libère les places. Après une annulation par le lien, un e-mail le confirme ; une annulation par le personnel n'en envoie aucun.
 
 ### E-mails
-- Écrits dans `lib/mailer.ts`, en texte seul, envoyés par SMTP (variables de `.env.example`). Sans `SMTP_HOST`, l'envoi échoue et seul un message générique est journalisé, sans lien ni données de réservation.
+- Écrits dans `lib/mailer.ts`, en texte seul, envoyés par SMTP par défaut. Si `RESEND_API_KEY` est renseignée, utiliser exclusivement l’API HTTPS de Resend avec `SMTP_FROM` comme expéditeur, sans nouvelle tentative SMTP. Les erreurs indiquent l’étape et un code technique sans données personnelles. Sans clé Resend ni `SMTP_HOST`, l'envoi échoue et seul un message générique est journalisé, sans lien ni données de réservation.
 - Confirmation : « [Chez Lina] Votre table du <jour> à <heure> », avec le lien `APP_URL/reservation/<token>`. Annulation : « [Chez Lina] Votre réservation est annulée ».
 - Ni le nom ni la note n'y figurent : n'importe qui peut faire envoyer cet e-mail à n'importe quelle adresse **(défaut)**.
 - Avec des identifiants SMTP, la connexion chiffrée est exigée **(défaut)**.
@@ -150,7 +150,7 @@ Le service du jour se met à jour sans rechargement : les nouvelles réservation
 - Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui.
 - API REST (route handlers).
 - PostgreSQL avec `pg` (sans ORM) et migrations SQL versionnées.
-- E-mails SMTP avec nodemailer ; Mailpit en local.
+- E-mails SMTP avec nodemailer ou HTTPS avec Resend. Mailpit en local.
 - Tests : Vitest (règles et API), Playwright (parcours).
 - Docker, GitHub Actions, puis AWS.
 
@@ -235,7 +235,7 @@ Les compteurs de connexion sont en mémoire et repartent à zéro au redémarrag
    - Lancer manuellement « Publier la démo sur GHCR » sur `main`. Après réussite de la CI, publier les tags `latest` et le SHA complet du commit. Le déploiement Render reste séparé.
    - Construire la cible `staging` du Dockerfile en `linux/amd64`, publier l’image privée sur GitHub Container Registry (GHCR) et déployer cette même image sur une seule instance Render Web Service Free en HTTPS.
    - Utiliser une base PostgreSQL Neon dédiée en Europe, avec une connexion directe chiffrée. L’humain applique les migrations et crée le premier compte du personnel avec un mot de passe unique. Aucun `seed` distant.
-   - Configurer `DATABASE_URL`, `SESSION_SECRET`, `APP_URL` et les éventuels paramètres SMTP dans Render. Pour les essais sans domaine vérifié, limiter les envois Resend à l’adresse du titulaire du compte.
+   - Configurer `DATABASE_URL`, `SESSION_SECRET`, `APP_URL` et, pour les e-mails via HTTPS, `RESEND_API_KEY` et `SMTP_FROM` dans Render. Pour les essais sans domaine vérifié, limiter les envois Resend à l’adresse du titulaire du compte.
    - Accepter la mise en veille, le délai de reprise et la remise à zéro des compteurs en mémoire au redémarrage. Vérifier la transmission de l’IP client (§4) avant de partager le lien. Fermer le tableau de bord après les essais pour interrompre les requêtes périodiques.
 5. **Production** : AWS, région eu-north-1 (Stockholm), une seule pile CloudFormation (`infra/stack.yml`) **(décidé)** :
    - ECS Express Mode (Fargate, une seule tâche de 0,25 vCPU et 1 Go, car le compteur par IP est en mémoire) derrière un ALB en HTTPS, sur l'adresse `*.ecs.eu-north-1.on.aws` fournie par AWS ; l'ALB ajoute l'IP du client à `X-Forwarded-For` ;
