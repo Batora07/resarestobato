@@ -61,11 +61,9 @@ test("issues a signed cookie, checks membership and clears it on logout", async 
   ).toBe(401);
 });
 test("returns identical failures for an unknown account and wrong password", async () => {
-  query
-    .mockResolvedValueOnce({ rows: [] })
-    .mockResolvedValueOnce({
-      rows: [{ id: 7, password_hash: await hash("different") }],
-    });
+  query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({
+    rows: [{ id: 7, password_hash: await hash("different") }],
+  });
   const first = await login(),
     second = await login();
   for (const response of [first, second]) {
@@ -87,4 +85,35 @@ test("fails closed with an invalid signing key", async () => {
   const response = await login();
   expect(response.status).toBe(500);
   expect(response.headers.has("set-cookie")).toBe(false);
+});
+
+test("throttles normalized email before SQL and logs only generic reasons", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    query.mockResolvedValue({ rows: [] });
+    for (const address of [
+      " Staff@example.org ",
+      "staff@example.org",
+      "STAFF@example.org",
+    ]) {
+      expect(
+        (await login(undefined, JSON.stringify({ email: address, password })))
+          .status,
+      ).toBe(401);
+    }
+    const blocked = await login(
+      undefined,
+      JSON.stringify({ email: "staff@example.org", password }),
+    );
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("retry-after")).toBe("1");
+    expect(query).toHaveBeenCalledTimes(3);
+    expect(warn).toHaveBeenCalledTimes(4);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(password);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("@");
+  } finally {
+    warn.mockRestore();
+    vi.useRealTimers();
+  }
 });

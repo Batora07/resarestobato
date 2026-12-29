@@ -221,7 +221,9 @@ Codes d'erreur : 400 (saisie invalide), 401 (non connecté), 404 (introuvable), 
 - Mention sur le formulaire indiquant l'usage des données.
 - Secrets dans des variables d'environnement, jamais dans le dépôt.
 
-Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas pour l'instant.
+En plus des limites de réservation (§4), la connexion accepte au maximum 10 échecs par adresse e-mail normalisée et 30 par IP sur 15 minutes glissantes. Les vérifications en cours réservent une place dans chaque quota. Dès le troisième échec par adresse, le délai avant nouvel essai double de 1 à 60 secondes maximum. Un refus temporaire renvoie 429 avec `Retry-After` en secondes, sans prolonger le délai. Un succès remet à zéro les échecs du compte uniquement. Les comptes inconnus suivent les mêmes règles. Les journaux indiquent le motif générique sans identifiants ni IP.
+
+Les compteurs de connexion sont en mémoire et repartent à zéro au redémarrage. Ils supposent un seul processus et le même proxy de confiance qu’au §4. Sans IP, les requêtes partagent un compteur. À saturation des 20 000 entrées, les demandes nécessitant de nouvelles entrées sont temporairement refusées.
 
 ## 8. Environnements et livraison
 
@@ -272,7 +274,6 @@ Direction décidée pour l'accueil : moderne et très aéré, grande photo en ou
 
 ## 12. À trancher avant la mise en ligne
 
-- Limite de requêtes sur la connexion (écartée pour l'instant).
 - Reverse proxy qui écrit `X-Forwarded-For`, nécessaire à la limite par IP.
 - Durée de conservation des données clients et mentions légales.
 - Fermetures exceptionnelles : hors périmètre, donc le site accepte les réservations les jours fériés et pendant les congés dès qu'ils tombent du mardi au samedi.
