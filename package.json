@@ -8,6 +8,7 @@
     "demo:stop": "cd demo && docker compose down",
     "demo:test": "PLAYWRIGHT_DEMO=1 playwright test",
     "build": "next build",
+    "build:offline": "NEXT_TELEMETRY_DISABLED=1 npm --offline run build",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
