@@ -35,7 +35,9 @@ test("keeps details after a conflict and confirms without email", async ({
   await page.getByLabel("Téléphone").fill("0102030405");
   const submit = page.getByRole("button", { name: /Confirmer/ });
   await submit.click();
-  await expect(page.getByRole("alert")).toContainText("remplir");
+  await expect(page.locator("form").getByRole("alert")).toContainText(
+    "Ce créneau vient de se remplir",
+  );
   await page.getByLabel("20:00").check();
   await submit.click();
   await expect(

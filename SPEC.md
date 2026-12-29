@@ -225,7 +225,7 @@ Seule la réservation publique est limitée (§4) ; la connexion ne l'est pas po
 
 ## 8. Environnements et livraison
 
-1. **Développement** : Docker Compose (application, PostgreSQL, Mailpit).
+1. **Développement** : Docker Compose (application, PostgreSQL, Mailpit). Le site local et les tests Playwright hors démo utilisent le port 3001 de la machine, redirigé vers le port 3000 du conteneur.
    La démo locale est isolée dans le projet Compose `resaresto-demo` du dossier `demo/`, avec son propre volume PostgreSQL. Elle utilise les ports 3100 (site), 5433 (base) et 8026 (Mailpit). Playwright en mode démo cible exclusivement le site déjà lancé sur le port 3100.
 2. **Staging local** : image de production dans Docker, base partagée avec le développement (choix voulu), Mailpit.
 3. **CI** : GitHub Actions installe depuis le lockfile puis exécute lint, tests unitaires (Vitest) et build, sans base de données. Les tests de bout en bout (Playwright) restent sur la machine de développement.
