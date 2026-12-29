@@ -4,9 +4,6 @@
     "port": 3002,
     "databaseHost": "host.docker.internal",
     "env": {
-        "TZ": "Europe/Paris",
-        "APP_URL": "http://localhost:3002",
-        "SMTP_HOST": "host.docker.internal",
-        "SMTP_PORT": 1025
+        "TZ": "Europe/Paris"
     }
 }

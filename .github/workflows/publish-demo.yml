@@ -26,23 +26,26 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Construire l’image de staging
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker build --platform linux/amd64 --target staging \
-            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            --tag "$image:$GITHUB_SHA" --tag "$image:latest" .
-          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
 
       - name: Se connecter à GHCR
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
 
-      - name: Publier les deux versions
+      - name: Construire et publier les deux versions
         run: |
-          docker push "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:latest"
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx build --platform linux/amd64 --target staging \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$image:$GITHUB_SHA" --tag "$image:latest" \
+            --progress=plain --push .
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      - name: Vérifier les deux tags sur GHCR
+        run: |
+          docker buildx imagetools inspect "$IMAGE:$GITHUB_SHA"
+          docker buildx imagetools inspect "$IMAGE:latest"
           printf 'Image publiée sur GHCR\n\n- `%s`\n- `%s`\n' \
             "$IMAGE:$GITHUB_SHA" "$IMAGE:latest" >> "$GITHUB_STEP_SUMMARY"
