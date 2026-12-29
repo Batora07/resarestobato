@@ -34,7 +34,7 @@ type Booking = {
 };
 
 export const test = base.extend<{ booking: Booking }>({
-  booking: async ({ playwright, baseURL }, use) => {
+  booking: async ({ playwright, baseURL }, runFixture) => {
     const staff = await playwright.request.newContext({ baseURL });
     const dates = new Set<string>();
     const name = "Playwright-" + randomUUID();
@@ -85,7 +85,7 @@ export const test = base.extend<{ booking: Booking }>({
         data: { email: "demo@example.com", password: "demo1234" },
       });
       expect(login.status()).toBe(204);
-      await use({
+      await runFixture({
         staff,
         name,
         email,
