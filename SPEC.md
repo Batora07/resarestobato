@@ -125,7 +125,7 @@ Utilisable sur téléphone et tablette.
 
 ### Comptes
 - Un compte par membre : e-mail (unique) et mot de passe (12 caractères minimum **(défaut)**).
-- En développement, `npm run seed` crée un compte de démonstration. En production, le premier compte est créé par une commande dédiée sur le serveur **(défaut)**.
+- En développement, `npm run seed` crée un compte de démonstration. En production, le premier compte est créé par `npm run create-admin` avec `DATABASE_URL` dans l’environnement. La commande refuse de créer un compte si la table des utilisateurs est déjà renseignée.
 - Un membre connecté ajoute un collègue en saisissant son e-mail et un mot de passe initial **(défaut)**.
 - Tous les membres ont les mêmes droits.
 - L'e-mail est enregistré en minuscules, sans espaces autour ; le mot de passe fait 128 caractères au plus **(défaut)**.
@@ -231,7 +231,13 @@ Les compteurs de connexion sont en mémoire et repartent à zéro au redémarrag
    La démo locale est isolée dans le projet Compose `resaresto-demo` du dossier `demo/`, avec son propre volume PostgreSQL. Elle utilise les ports 3100 (site), 5433 (base) et 8026 (Mailpit). Playwright en mode démo cible exclusivement le site déjà lancé sur le port 3100.
 2. **Staging local** : image de production dans Docker, base partagée avec le développement (choix voulu), Mailpit.
 3. **CI** : GitHub Actions installe depuis le lockfile puis exécute lint, tests unitaires (Vitest) et build, sans base de données. Les tests de bout en bout (Playwright) restent sur la machine de développement.
-4. **Production** : AWS, région eu-north-1 (Stockholm), une seule pile CloudFormation (`infra/stack.yml`) **(décidé)** :
+4. **Démo en ligne** — GHCR + Render + Neon. Environnement de test indépendant de la production AWS, avec des données fictives et un objectif de 0 € par mois dans les quotas gratuits.
+   - Lancer manuellement « Publier la démo sur GHCR » sur `main`. Après réussite de la CI, publier les tags `latest` et le SHA complet du commit. Le déploiement Render reste séparé.
+   - Construire la cible `staging` du Dockerfile en `linux/amd64`, publier l’image privée sur GitHub Container Registry (GHCR) et déployer cette même image sur une seule instance Render Web Service Free en HTTPS.
+   - Utiliser une base PostgreSQL Neon dédiée en Europe, avec une connexion directe chiffrée. L’humain applique les migrations et crée le premier compte du personnel avec un mot de passe unique. Aucun `seed` distant.
+   - Configurer `DATABASE_URL`, `SESSION_SECRET`, `APP_URL` et les éventuels paramètres SMTP dans Render. Pour les essais sans domaine vérifié, limiter les envois Resend à l’adresse du titulaire du compte.
+   - Accepter la mise en veille, le délai de reprise et la remise à zéro des compteurs en mémoire au redémarrage. Vérifier la transmission de l’IP client (§4) avant de partager le lien. Fermer le tableau de bord après les essais pour interrompre les requêtes périodiques.
+5. **Production** : AWS, région eu-north-1 (Stockholm), une seule pile CloudFormation (`infra/stack.yml`) **(décidé)** :
    - ECS Express Mode (Fargate, une seule tâche de 0,25 vCPU et 1 Go, car le compteur par IP est en mémoire) derrière un ALB en HTTPS, sur l'adresse `*.ecs.eu-north-1.on.aws` fournie par AWS ; l'ALB ajoute l'IP du client à `X-Forwarded-For` ;
    - Aurora Serverless v2 PostgreSQL, 0 à 1 ACU, en pause après 5 minutes sans requête, non publique ; la reprise prend 15 à 30 secondes ;
    - configurer SMTP pour envoyer les e-mails. Ne jamais journaliser leur contenu ni les liens d'annulation ;

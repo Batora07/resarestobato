@@ -2,6 +2,7 @@
 .next
 node_modules
 .env*
+.neon
 secrets
 .agents
 .codex

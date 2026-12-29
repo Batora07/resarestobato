@@ -14,10 +14,14 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "create-admin": "node --import tsx scripts/create-admin.ts",
+    "create-admin:staging": "env -u DATABASE_URL node --env-file=.env.staging --import tsx scripts/create-admin.ts",
     "migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "seed": "tsx --env-file-if-exists=.env scripts/seed.ts"
   },
   "dependencies": {
+    "@neon/config": "^1.20.1",
+    "@neon/env": "^2.2.2",
     "argon2": "^0.45.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2",

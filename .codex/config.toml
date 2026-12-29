@@ -38,3 +38,6 @@ source = "https://github.com/Batora07/mon-arsenal.git"
 
 [plugins."mon-arsenal@mes-plugins"]
 enabled = true
+
+[permissions.projet.network.unix_sockets]
+"/Users/marcbackupuser/.docker/run/docker.sock" = "allow"
