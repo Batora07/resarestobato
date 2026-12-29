@@ -83,7 +83,6 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 ## 5. Parcours client
 
 ### Pages
-- Étape intermédiaire avant la livraison du formulaire : l’accueil propose « Appeler pour réserver » avec un lien téléphonique direct, unique action fixe sur téléphone. À la livraison de la réservation en ligne, rétablir les deux actions prévues au §9.
 - `/` : accueil (présentation, carte, horaires, adresse, téléphone, bouton « Réserver »).
 - `/reserver` : formulaire.
 - `/reservation/[token]` : voir sa réservation et l'annuler.

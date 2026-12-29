@@ -1,3 +1,4 @@
+import { sendReservationEmail } from "../../../lib/mailer";
 import type { NextRequest } from "next/server";
 import {
   parseBooking,
@@ -83,16 +84,19 @@ export function reservationHandlers(
         request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
         "local";
       const save = async (source: "phone" | "online") => {
-        const reservation = await repo.create(input, source, today);
-        if (reservation === "limited") return limited();
-        if (reservation === "full")
+        const created = await repo.create(input, source, today);
+        if (created === "limited") return limited();
+        if (created === "full")
           return error(
             409,
             "Il ne reste pas assez de places. Choisissez un autre créneau.",
           );
-        if (!reservation) return error(404, "Créneau introuvable.");
+        if (!created) return error(404, "Créneau introuvable.");
         return Response.json(
-          { reservation, emailSent: false },
+          {
+            reservation: created.reservation,
+            emailSent: await sendReservationEmail(input, created.token),
+          },
           { status: 201 },
         );
       };
@@ -122,7 +126,16 @@ export function reservationHandlers(
         release();
         if (pending.get(ip) === current) pending.delete(ip);
       }
-    } catch {
+    } catch (err) {
+      console.error("[API RESERVATIONS]", {
+        name: err instanceof Error ? err.name : "Unknown",
+        code: (err as { code?: string })?.code,
+        constraint: (err as { constraint?: string })?.constraint,
+        stack: err instanceof Error
+          ? err.stack?.split("\n").slice(1, 8)
+          : undefined,
+      });
+
       return error(500, "Erreur interne du serveur.");
     }
   }

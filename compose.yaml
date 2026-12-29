@@ -1,12 +1,15 @@
 services:
   app:
     build: .
-    ports: ["127.0.0.1:3000:3000"]
+    ports: ["127.0.0.1:3001:3000"]
     environment:
       DATABASE_URL: postgresql://resaresto:resaresto@db:5432/resaresto
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET manquant}
+      APP_URL: http://localhost:3001
     volumes:
+      - ./next.config.ts:/app/next.config.ts:ro
       - ./app:/app/app
       - ./components:/app/components
       - ./lib:/app/lib
@@ -15,20 +18,23 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+
   db:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: resaresto
       POSTGRES_PASSWORD: resaresto
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ["127.0.0.1:5433:5432"]
     volumes: ["data:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "resaresto"]
       interval: 3s
       timeout: 3s
       retries: 10
+
   mailpit:
     image: axllent/mailpit
-    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+    ports: ["127.0.0.1:1026:1025", "127.0.0.1:8026:8025"]
+
 volumes:
   data:

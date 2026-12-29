@@ -277,7 +277,7 @@
     gap: 0.35rem;
   }
   .mobileActions .book {
-    width: 100%;
+    width: fit-content;
     padding-inline: 4vw;
   }
 }

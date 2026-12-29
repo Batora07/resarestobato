@@ -4,6 +4,9 @@ import { reservationHandlers } from "./handlers";
 import { reservationRepository } from "../../../lib/reservations";
 import { allowedFrom } from "../../../lib/reservation-input";
 
+vi.mock("../../../lib/mailer", () => ({
+  sendReservationEmail: async () => false,
+}));
 const today = "2026-03-31";
 const booking = {
   date: today,
@@ -38,7 +41,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-03-30T22:15:00Z"));
   auth.mockResolvedValue(null);
-  repo.create.mockResolvedValue(saved);
+  repo.create.mockResolvedValue({ reservation: saved, token: "test" });
   handle = reservationHandlers(repo, auth);
 });
 afterEach(() => {
@@ -188,7 +191,10 @@ test("checks the email limit, locks the slot and books the last seats", async ()
     .mockResolvedValueOnce({ rows: [slot] })
     .mockResolvedValueOnce({ rows: [{ reservations }] })
     .mockResolvedValueOnce({ rows: [saved] });
-  expect(await db.create(booking, "online", today)).toEqual(saved);
+  expect(await db.create(booking, "online", today)).toEqual({
+    reservation: saved,
+    token: expect.stringMatching(/^[\w-]{43}$/),
+  });
   expect(query.mock.calls[2][1]).toEqual([booking.email, today]);
   expect(query.mock.calls[3]).toEqual([
     expect.stringContaining("FOR UPDATE"),
@@ -197,7 +203,17 @@ test("checks the email limit, locks the slot and books the last seats", async ()
   expect(query.mock.calls[4][1]).toEqual([today, slot.id]);
   expect(query.mock.calls[5]).toEqual([
     expect.stringContaining("INSERT INTO reservations"),
-    [today, slot.id, 2, "Lina", booking.email, booking.phone, null, "online"],
+    [
+      today,
+      slot.id,
+      2,
+      "Lina",
+      booking.email,
+      booking.phone,
+      null,
+      "online",
+      expect.stringMatching(/^[a-f0-9]{64}$/),
+    ],
   ]);
   expect(query).toHaveBeenLastCalledWith("COMMIT");
   expect(release).toHaveBeenCalled();

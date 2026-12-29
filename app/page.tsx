@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import HomeNav from "./home-nav";
 import { ArrowUpRight, Phone } from "lucide-react";
@@ -12,9 +13,9 @@ export const metadata = {
 
 function Booking() {
   return (
-    <a href="tel:+33199001234" className="book">
-      <Phone aria-hidden size={19} /> Appeler pour réserver
-    </a>
+    <Link href="/reserver" className="book">
+      Réserver une table <ArrowUpRight aria-hidden size={19} />
+    </Link>
   );
 }
 
@@ -132,6 +133,9 @@ export default function Home() {
       </section>
       <footer>Photos d’illustration</footer>
       <div className="mobileActions">
+        <a href="tel:+33199001234">
+          <Phone aria-hidden size={18} /> Appeler
+        </a>
         <Booking />
       </div>
     </main>

@@ -5,7 +5,7 @@ for (const [width, height] of [
   [390, 844],
   [360, 740],
 ]) {
-  test(`home navigation and phone booking at ${width}px`, async ({ page }) => {
+  test(`home navigation and online booking at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
@@ -19,8 +19,8 @@ for (const [width, height] of [
       .evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(overflow).toBe(0);
 
-    const call = page.getByRole("link", { name: "Appeler pour réserver" });
-    await expect(call).toHaveAttribute("href", "tel:+33199001234");
+    const call = page.getByRole("link", { name: "Réserver une table" });
+    await expect(call).toHaveAttribute("href", "/reserver");
     await call.hover();
     await expect(call).toHaveCSS("color", "rgb(255, 255, 255)");
 

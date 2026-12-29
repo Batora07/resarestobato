@@ -1,3 +1,4 @@
+import { hashToken, newToken } from "./reservation-token";
 import { canBook, type Occupancy } from "./booking-rule";
 import type { Pool } from "pg";
 import { allowedFrom, type Booking, type Status } from "./reservation-input";
@@ -84,16 +85,27 @@ export function reservationRepository(
           await client.query("ROLLBACK");
           return "full" as const;
         }
+        const token = email ? newToken() : undefined;
         const result = await client.query(
           `WITH inserted AS (
- INSERT INTO reservations (slot_id,date,party_size,name,email,phone,note,source)
- VALUES ($2,$1::date,$3,$4,$5,$6,$7,$8)
+ INSERT INTO reservations (slot_id,date,party_size,name,email,phone,note,source,cancel_token_hash)
+ VALUES ($2,$1::date,$3,$4,$5,$6,$7,$8,$9)
  RETURNING *)
  SELECT ${fields} FROM inserted r JOIN slots s ON s.id=r.slot_id`,
-          [date, slot.id, partySize, name, email, phone, note, source],
+          [
+            date,
+            slot.id,
+            partySize,
+            name,
+            email,
+            phone,
+            note,
+            source,
+            token ? hashToken(token) : null,
+          ],
         );
         await client.query("COMMIT");
-        return result.rows[0] ?? null;
+        return result.rows[0] ? { reservation: result.rows[0], token } : null;
       } catch (error) {
         await client.query("ROLLBACK");
         throw error;
