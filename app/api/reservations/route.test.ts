@@ -3,9 +3,10 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { reservationHandlers } from "./handlers";
 import { reservationRepository } from "../../../lib/reservations";
 import { allowedFrom } from "../../../lib/reservation-input";
+import { sendReservationEmail } from "../../../lib/mailer";
 
 vi.mock("../../../lib/mailer", () => ({
-  sendReservationEmail: async () => false,
+  sendReservationEmail: vi.fn(async () => false),
 }));
 const today = "2026-03-31";
 const booking = {
@@ -112,6 +113,28 @@ test("limits successful online bookings for an hour", async () => {
   expect(await send()).toBe(429);
   vi.advanceTimersByTime(3600000);
   expect(await send()).toBe(201);
+});
+test("counts committed bookings immediately even when SMTP is slow", async () => {
+  const send = () => handle(request("POST", booking));
+  for (let i = 0; i < 9; i++) expect((await send()).status).toBe(201);
+  let finish!: (sent: boolean) => void;
+  const mail = new Promise<boolean>((resolve) => {
+    finish = resolve;
+  });
+  vi.mocked(sendReservationEmail).mockReturnValueOnce(mail);
+  const tenth = send();
+  try {
+    expect((await send()).status).toBe(429);
+    expect(repo.create).toHaveBeenCalledTimes(10);
+    const other = request("POST", booking);
+    other.headers.set("x-forwarded-for", "client, 192.0.2.2");
+    expect((await handle(other)).status).toBe(201);
+    auth.mockResolvedValue(7);
+    expect((await send()).status).toBe(201);
+  } finally {
+    finish(false);
+    await tenth;
+  }
 });
 test("checks access and accepts a historical date for staff", async () => {
   const req = () => request("GET", undefined, "?date=2026-03-20");
@@ -241,6 +264,10 @@ test("rolls back at three future confirmations", async () => {
     .mockResolvedValueOnce({})
     .mockResolvedValueOnce({ rows: [{ total: 3 }] });
   expect(await db.create(booking, "online", today)).toBe("limited");
+  expect(query.mock.calls[2]).toEqual([
+    expect.stringContaining("email=$1 AND date >= $2 AND status='confirmed'"),
+    [booking.email, today],
+  ]);
   expect(query).toHaveBeenLastCalledWith("ROLLBACK");
   expect(release).toHaveBeenCalled();
 });

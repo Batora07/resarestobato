@@ -80,6 +80,8 @@ export function demoBookings(today: string) {
 }
 
 export async function resetDemo(client: Pick<PoolClient, "query" | "host">) {
+  if (process.env.NODE_ENV === "production")
+    throw new Error("Réinitialisation interdite en production.");
   if (!localHosts.includes(client.host))
     throw new Error("Connexion PostgreSQL non locale.");
   const passwordHash = await hash("demo1234", { type: argon2id });

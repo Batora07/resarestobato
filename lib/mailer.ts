@@ -48,7 +48,7 @@ export async function sendReservationEmail(
       SMTP_FROM,
     } = process.env;
     if (!host) {
-      console.info(subject + "\n" + text);
+      console.info("Envoi impossible, serveur SMTP non configuré.");
       return false;
     }
     if (Boolean(user) !== Boolean(pass))
