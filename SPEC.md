@@ -89,7 +89,7 @@ La carte est inventée pour le projet (entrées, plats, desserts, prix en euros)
 - Toute autre adresse : « Page introuvable » en français, avec le téléphone et un retour à l'accueil.
 
 ### Réserver
-1. Choisir le nombre de personnes et la date.
+1. Choisir le nombre de personnes parmi huit boutons numérotés de 1 à 8, puis la date. Un seul choix est actif, 2 par défaut. Changer le nombre de personnes efface le créneau choisi et actualise les disponibilités pour la date affichée.
 2. Choisir un créneau parmi ceux qui ont assez de places ; les autres apparaissent complets.
 3. Saisir nom, e-mail, téléphone (obligatoires) et une note (facultative, 500 caractères max **(défaut)**).
 4. Valider : la réservation est confirmée immédiatement, un récapitulatif s'affiche et l'e-mail part.
@@ -141,6 +141,8 @@ Limite acceptée : sans retrait de compte ni changement de mot de passe, un anci
 - **Équipe** : liste des membres, ajout d'un collègue.
 
 Organisation de `/dashboard` : le service du jour d'abord, avec le choix de la date ; « Nouvelle réservation » déplie le formulaire ; l'équipe est repliée en bas. Une réservation arrivée ou absente propose « Remettre en confirmée ».
+
+Pour chaque date ouverte, deux liens sous la date mènent aux sections « Midi » et « Soir ». Chaque lien affiche le total actualisé des couverts du service, hors réservations annulées, y compris lorsque le total est nul. À partir de 768 px, les deux services se lisent côte à côte, Midi à gauche et Soir à droite. Sur écran plus étroit, Soir suit Midi. Les jours de fermeture, le message de fermeture remplace les liens et les sections.
 
 ### Actualisation automatique
 Le service du jour se met à jour sans rechargement : les nouvelles réservations, annulations et changements de statut apparaissent en **10 secondes au plus** **(défaut)**, par interrogation régulière de l'API. Une perte de connexion est signalée à l'écran. Après minuit, l'écran passe au nouveau jour.

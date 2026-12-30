@@ -46,3 +46,20 @@ test("keeps details after a conflict and confirms without email", async ({
   await expect(page.getByText(/Merci, Lina/)).toContainText("20:00");
   await expect(page.getByText(/Pour annuler/)).toBeVisible();
 });
+
+test("updates availability when the party size changes", async ({ page }) => {
+  await page.route("**/api/availability?*", (route) => {
+    const size = new URL(route.request().url()).searchParams.get("partySize");
+    return route.fulfill({
+      json: { slots: [{ time: "19:30", available: size === "2" }] },
+    });
+  });
+  await page.goto("/reserver");
+  const group = page.getByRole("group", { name: "Personnes" });
+  await expect(group.getByRole("radio")).toHaveCount(8);
+  await expect(group.getByLabel("2 personnes")).toBeChecked();
+  await page.getByLabel("19:30").check();
+  await group.getByLabel("8 personnes").check();
+  await expect(page.getByRole("radio", { name: /Complet/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(1);
+});

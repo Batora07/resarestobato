@@ -108,7 +108,7 @@ Sur l’accueil, les textes suivent les marges latérales gutter. La présentati
 - **Au-delà de 720 px**, l’en-tête reste en haut au défilement. La salle est cadrée à 50 % horizontalement et 69 % verticalement. Les trois photos de plats ont la même largeur.
 - **Jusqu’à 720 px inclus**, l’en-tête défile avec la page. La photo de salle est centrée (57svh, minimum 330px). Les textes passent sur une colonne et les titres de section à 13vw. La première photo de plat occupe les deux colonnes au-dessus des deux autres.
 - **Réservation**, la page actuelle propose l’appel téléphonique. Le titre peut revenir à la ligne dans une page avec 5vw de marge intérieure.
-- **Personnel**, la connexion est centrée verticalement et limitée à 28rem. Le tableau de bord utilise une colonne centrée de 48rem maximum.
+- **Personnel**, la connexion est centrée verticalement et limitée à 28rem. La vue Service est centrée sur 72rem maximum. Sous la date, deux liens soulignés affichent les totaux de couverts et ciblent les titres Midi et Soir. Chaque titre occupe un bandeau gris clair et chaque jauge prend toute la largeur sous l’heure. Dès 768 px, Midi à gauche et Soir à droite occupent deux colonnes égales, séparées de 2rem puis de 3rem dès 1024 px. En dessous de 768 px, Midi précède Soir sur une seule colonne. La page Créneaux conserve sa largeur maximale de 48rem.
 
 ## Elevation & Depth
 
@@ -124,6 +124,7 @@ Les images sont recadrées à bords droits avec object-fit: cover. La silhouette
 
 - **Navigation** — une cloche bleue ouvre l’en-tête. Sur mobile, le texte de marque et la réservation quittent l’en-tête. La barre fixe tient compte de la zone sûre du téléphone et la page réserve 105px plus cette zone en bas.
 - **Réservation** — la capsule bleue épouse son libellé blanc. Au survol, le fond se mélange à 17 % de noir en 180ms. Le contour de focus bleu mesure 3px avec un décalage de 5px.
+- **Personnes** — sur `/reserver`, huit boutons rectangulaires à angles droits forment deux rangées de quatre, même sur téléphone. Les chiffres gras sont centrés sur fond gris clair (#ebebeb). Le choix actif (2 par défaut) apparaît en blanc sur le bleu du site. Hauteur minimale de 3.25rem, espacement de 0.5rem et contour bleu de 3px au focus clavier. Le lien téléphonique pour les groupes de plus de huit reste sous la grille.
 - **Liens** — au survol, le texte devient bleu et souligné. Les liens pratiques sont déjà soulignés au repos. Le focus public reprend la couleur courante.
 - **Carte** — chaque ligne sépare le plat à gauche et le prix à droite. Un espace de 2.5rem sépare les familles de plats.
 - **Connexion** — chaque libellé précède son champ bordé. Le bouton bleu passe à 60 % d’opacité pendant l’envoi et affiche « Connexion en cours… ». Une erreur apparaît avant le bouton avec le rôle alert.

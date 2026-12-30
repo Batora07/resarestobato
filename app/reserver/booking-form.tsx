@@ -134,22 +134,27 @@ export default function BookingForm({ dates }: { dates: string[] }) {
         <fieldset disabled={pending} className="bookingGrid">
           <div>
             <h3>Votre table</h3>
-            <label>
-              Nombre de personnes
-              <select
-                value={size}
-                onChange={(e) => {
-                  resetSlots();
-                  setSize(Number(e.target.value));
-                }}
-              >
-                {Array.from({ length: 8 }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    {guests(i + 1)}
-                  </option>
+            <fieldset>
+              <legend>Personnes</legend>
+              <div className="partySizes">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
+                  <label key={count}>
+                    <input
+                      type="radio"
+                      name="partySize"
+                      value={count}
+                      aria-label={guests(count)}
+                      checked={size === count}
+                      onChange={() => {
+                        resetSlots();
+                        setSize(count);
+                      }}
+                    />
+                    {count}
+                  </label>
                 ))}
-              </select>
-            </label>
+              </div>
+            </fieldset>
             <p>Plus de 8 personnes ? Appelez le {phone}.</p>
             <label>
               Date

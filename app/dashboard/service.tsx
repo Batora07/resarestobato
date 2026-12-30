@@ -86,6 +86,20 @@ export default function Service({ initialDay }: { initialDay: string }) {
   }
   const day = data?.date === date ? data : null;
   const slots = day?.slots.filter((s) => s.weekday === weekday(date)) ?? [];
+  const services = [
+    { id: "midi", name: "Midi", times: slots.filter((s) => s.time < "16:00") },
+    { id: "soir", name: "Soir", times: slots.filter((s) => s.time >= "16:00") },
+  ].map((service) => {
+    const rows =
+      day?.reservations.filter((r) =>
+        service.times.some((s) => s.time === r.time),
+      ) ?? [];
+    const total = rows.reduce(
+      (n, r) => n + (r.status === "cancelled" ? 0 : r.partySize),
+      0,
+    );
+    return { ...service, rows, total };
+  });
   const label = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
     day: "numeric",
@@ -94,7 +108,7 @@ export default function Service({ initialDay }: { initialDay: string }) {
   }).format(new Date(date));
   return (
     <>
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
+      <div className="service-day mt-7 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Service</h1>
         <a
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary"
@@ -181,24 +195,39 @@ export default function Service({ initialDay }: { initialDay: string }) {
       ) : !slots.length ? (
         <p className="my-5">Restaurant fermé. Service du mardi au samedi.</p>
       ) : (
-        <fieldset disabled={busy} className="min-w-0" aria-busy={busy}>
-          {["Midi", "Soir"].map((name, i) => {
-            const times = slots.filter((s) => s.time < "16:00" === !i);
-            const rows = day.reservations.filter((r) =>
-              times.some((s) => s.time === r.time),
-            );
-            const total = rows.reduce(
-              (n, r) => n + (r.status === "cancelled" ? 0 : r.partySize),
-              0,
-            );
-            return (
-              <section className="service mt-6" key={name}>
-                <div className="flex items-center justify-between rounded-lg bg-blue-50 px-3 py-2 text-primary">
-                  <h3 className="text-lg font-bold">{name}</h3>
-                  <span>
-                    {total} couvert{total === 1 ? "" : "s"}
-                  </span>
-                </div>
+        <>
+          <nav
+            aria-label="Services du jour"
+            className="mb-4 flex flex-wrap gap-x-7"
+          >
+            {services.map(({ id, name, total }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-primary"
+              >
+                {name} : {total} couvert{total === 1 ? "" : "s"}
+              </a>
+            ))}
+          </nav>
+          <fieldset
+            disabled={busy}
+            className="grid min-w-0 gap-8 md:grid-cols-2 lg:gap-12"
+            aria-busy={busy}
+          >
+            {services.map(({ id, name, times, rows }) => (
+              <section
+                className="service min-w-0"
+                key={id}
+                aria-labelledby={id}
+              >
+                <h3
+                  id={id}
+                  tabIndex={-1}
+                  className="scroll-mt-4 bg-neutral-100 px-3 py-2 text-lg font-bold"
+                >
+                  {name}
+                </h3>
                 {times.map((s) => (
                   <SlotCard
                     key={s.id}
@@ -211,9 +240,9 @@ export default function Service({ initialDay }: { initialDay: string }) {
                   />
                 ))}
               </section>
-            );
-          })}
-        </fieldset>
+            ))}
+          </fieldset>
+        </>
       )}
       <Team />
     </>

@@ -3,7 +3,10 @@ import { expect, futureDate, test } from "./reservation-fixture";
 
 async function chooseDate(page: Page, date: string, size: number) {
   await page.goto("/reserver");
-  await page.getByLabel("Nombre de personnes").selectOption(String(size));
+  await page
+    .getByRole("group", { name: "Personnes" })
+    .getByRole("radio", { name: new RegExp("^" + size + " personne") })
+    .check();
   await page.getByRole("combobox", { name: "Date" }).selectOption(date);
 }
 
