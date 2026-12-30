@@ -1,6 +1,34 @@
 # RésaResto
 
-Socle technique et API de gestion des membres. Utiliser Node.js 22.23 et npm.
+RésaResto est un **site de test de réservation en ligne** pour **Chez Lina**, un petit bistrot fictif à Paris. Le projet permet de gérer une réservation de A à Z. Le client choisit un créneau sans créer de compte, reçoit une confirmation par e-mail et peut annuler depuis le lien reçu. L’équipe suit les arrivées et les absences, enregistre les demandes par téléphone et règle le nombre de couverts par créneau.
+
+Le principal défi est d’**éviter la surréservation lorsque deux clients réservent en même temps**. S’il reste deux places à 20 h et que deux groupes de deux valident au même moment, une seule réservation est confirmée. L’autre client peut choisir un nouvel horaire sans ressaisir ses coordonnées.
+
+**[Ouvrir le site d’aperçu et de test (staging)](https://resarestobato-latest.onrender.com/)**
+
+> Cet environnement est réservé aux essais. Le serveur SMTP est actuellement hors service en staging. Vous pouvez tester la réservation, mais vous ne recevrez pas d’e-mail de confirmation ni de lien d’annulation.
+
+## Aperçu du projet
+
+| Accueil                                                                                     | Carte du bistrot                                                                                                 |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Accueil de Chez Lina avec le bouton Réserver une table](public/photos/readmeCapture1.png) | ![Entrées, plats et desserts avec leurs prix](public/photos/readmeCapture2.png)                                  |
+| **Infos pratiques**                                                                         | **Tableau de bord du personnel**                                                                                 |
+| ![Horaires, adresse et lien vers l’itinéraire](public/photos/readmeCapture3.png)            | ![Services du midi et du soir avec le nombre de couverts par créneau](public/photos/readmeCapture4Dashboard.png) |
+
+### Deux demandes pour les dernières places
+
+Deux clients choisissent chacun une table pour deux à 20 h 30.
+
+![Deux formulaires de réservation ouverts côte à côte pour le même créneau](public/photos/readmeCapture5ResaConcurrentielle1.png)
+
+Après validation, le créneau est complet. À gauche, le formulaire conserve les coordonnées du client et l’invite à choisir un autre horaire.
+
+![Message de créneau complet et coordonnées conservées dans le formulaire de gauche](public/photos/readmeCapture6ResaConcurentielle2.png)
+
+## Développement local
+
+Utiliser Node.js 22.23 et npm.
 
 1. Lancer `npm install` puis versionner le fichier `package-lock.json` généré. Les installations suivantes utilisent `npm ci`.
 2. Lancer `npm run dev` puis ouvrir http://localhost:3000.
